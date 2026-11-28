@@ -7,6 +7,7 @@
 // As atualizações (procurar, transferir, instalar, nos três sistemas) estão em desktop/atualizacoes.mjs.
 import { app, BrowserWindow, Menu, dialog, shell } from 'electron';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criarServidor } from '../tools/servidor.mjs';
@@ -31,7 +32,19 @@ function arrancarServidor() { // primeira porta livre a partir de PORTA_BASE, s�
     let porta = PORTA_BASE;
     const tentar = () => srv.listen(porta, '127.0.0.1');
     srv.on('listening', () => ok(porta));
-    srv.on('error', err => { if (err.code === 'EADDRINUSE' && porta < PORTA_BASE + 9) { porta++; tentar(); } else falha(err); });
+    // a porta ocupada pode ser a própria aplicação, a versão anterior a fechar depois de uma atualização: espera-se até 8 s
+    // que a solte, porque outra porta é outra origem e a página deixaria de ver o que guardou (gravação automática, fila do
+    // servidor central, preferências). Ocupada por outro programa, passa logo à seguinte.
+    let esperas = 0;
+    const eNossa = () => new Promise(r => {
+      const q = http.get({ host: '127.0.0.1', port: PORTA_BASE, path: '/ambiente.json', timeout: 800 }, s => { let d = ''; s.on('data', x => { d += x; }); s.on('end', () => { try { r(JSON.parse(d).app === true); } catch (e) { r(false); } }); });
+      q.on('error', () => r(false)); q.on('timeout', () => { q.destroy(); r(false); });
+    });
+    srv.on('error', async err => {
+      if (err.code !== 'EADDRINUSE') { falha(err); return; }
+      if (porta === PORTA_BASE && esperas < 32 && (esperas > 0 || await eNossa())) { esperas++; setTimeout(tentar, 250); return; }
+      if (porta < PORTA_BASE + 9) { porta++; tentar(); } else falha(err);
+    });
     tentar();
   });
 }
@@ -88,7 +101,9 @@ async function abrirJanela() {
   janela.webContents.session.setPermissionRequestHandler((wc, permissao, decidir) => decidir(['geolocation', 'fullscreen', 'clipboard-sanitized-write'].includes(permissao)));
   janela.webContents.session.setPermissionCheckHandler((wc, permissao) => ['geolocation', 'fullscreen', 'clipboard-sanitized-write'].includes(permissao)); // a página pergunta antes (navigator.permissions): a resposta tem de bater com o pedido
   if (TESTE) { ligarTeste(); janela.webContents.on('dom-ready', () => janela.webContents.executeJavaScript('try { localStorage.setItem("co-visita-guiada", JSON.stringify({ feita: true, edicaoFeita: true })); } catch (e) {}').catch(() => {})); } // sem a visita guiada automática no teste
-  await janela.loadURL(origem + '/');
+  // a página acerta o endereço sozinha ao abrir (history.replaceState para «?cidade» ou «?freguesia=…»); se isso acontecer
+  // antes de o carregamento acabar, o Electron dá-o por interrompido (ERR_ABORTED, -3), mas a página abriu bem
+  await janela.loadURL(origem + '/').catch(err => { if (err && (err.code === 'ERR_ABORTED' || err.errno === -3)) { registo('arranque: ' + err.message + ' (a página mudou o endereço ao abrir)'); return; } throw err; });
 }
 
 function ligarTeste() { // verificação (desktop/testar-app.mjs): arranque, sessão e gravação na pasta do utilizador, outra freguesia e sem internet

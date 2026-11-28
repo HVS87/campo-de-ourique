@@ -57,10 +57,8 @@
   .tema { display: flex; align-items: center; gap: 8px; padding: 8px 14px 10px; font-size: 12.5px; color: var(--ink-dim); border-bottom: 1px solid var(--panel-border); }
   .tema input { width: 54px; margin: 0; accent-color: var(--accent-texto); cursor: pointer; }
   .tema.geo span:first-child { flex: 1; } .tema.geo #geo-estado { min-width: 66px; }
-  .tema.atualizar { border-bottom: 0; padding-bottom: 2px; } .tema.atualizar span:first-child { flex: 1; } .tema.atualizar #atualizar-estado { min-width: 66px; }
-  .atualizar-info { padding: 0 14px 9px; font-size: 11.5px; line-height: 1.4; color: var(--ink-dim); border-bottom: 1px solid var(--panel-border); }
-  .atualizar-info button { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-texto); text-decoration: underline; cursor: pointer; }
-  .tema.atualizar[hidden], .atualizar-info[hidden], .atualizar-info button[hidden] { display: none; }
+  #dialogo .definicoes h3 { margin: 4px 0 6px; font-size: 14.5px; } #dialogo .definicoes .def-estado { margin: 0 0 10px; color: var(--ink-dim); font-size: 13px; }
+  #dialogo .definicoes .nota { margin: 4px 0 0; font-size: 12px; color: var(--ink-dim); line-height: 1.4; } #dialogo .definicoes #def-procurar:disabled { opacity: .6; cursor: default; }
   .nome-ferramenta { font-size: 11px; font-weight: 600; letter-spacing: .4px; color: var(--ink-dim); margin-bottom: 6px; }
   .sugestoes-cat { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
   .sugestoes-cat small { color: var(--ink-dim); font-weight: 400; }
@@ -774,12 +772,12 @@
     <button class="btn" id="btn-guiao" title="Percorre os destaques desta freguesia, um a um">▶ Vista de Apresentação</button>
     <button class="btn" id="btn-repor">Vista geral</button>
     <button class="btn" id="btn-lisboa" title="Mapa de Lisboa com as 24 freguesias">🗺 Lisboa</button>
+    <button class="btn" id="btn-definicoes" type="button" title="Atualizações e outras definições desta aplicação">⚙️ Definições</button>
     <button class="btn" id="btn-instalar" hidden title="Instalar a aplicação neste aparelho: no telemóvel e no tablet, no ecrã principal; no computador, a aplicação de computador">📲 Instalar a aplicação</button>
   </div>
   <label class="tema"><span aria-hidden="true">☀️ Claro</span><input type="range" id="tema" min="0" max="1" step="1" value="1" aria-label="Modo de visualização: claro ou escuro"><span aria-hidden="true">🌙 Escuro</span></label>
   <label class="tema geo" title="Ligada, os registos começam onde estás. Desligada, fazem-se tocando no mapa (para registar à distância)."><span aria-hidden="true">📍 Geolocalização</span><input type="range" id="geo" min="0" max="1" step="1" value="1" aria-label="Geolocalização: desligada ou ligada"><span id="geo-estado">ligada</span></label>
-  <label class="tema atualizar" id="atualizar-linha" hidden title="Ligadas, as versões novas instalam-se sozinhas, sem desinstalar nem perder dados. Desligadas, só se avisa que há uma."><span aria-hidden="true">🔄 Atualizações automáticas</span><input type="range" id="atualizar-auto" min="0" max="1" step="1" value="1" aria-label="Atualizações automáticas: desligadas ou ligadas"><span id="atualizar-estado">ligadas</span></label>
-  <div class="atualizar-info" id="atualizar-info" hidden><span id="atualizar-txt"></span> <button type="button" id="atualizar-procurar">Procurar agora</button></div>
+
   <nav id="indice" aria-label="Índice"></nav>
   <div class="preset-vista" id="preset-vista" hidden><label>Preset <select id="sel-preset-vista" class="seletor" aria-label="Preset"></select></label></div>
   <div class="rodape" id="rodape"></div>
@@ -2717,7 +2715,7 @@ function passosVisita() {
     { id: 'legenda', so: 'freguesia', alvo: '#legenda', antes: () => abrirLegenda(true), depois: () => abrirLegenda(false), titulo: 'As cores são prioridades', texto: legendaVisita(), dica: 'A legenda diz quantos elementos há de cada prioridade nesta freguesia.' },
     { id: 'pesquisa', so: 'ver', alvo: '#pesquisa-box', titulo: 'Pesquisar', texto: 'Escreve o nome de um ponto, de uma rua ou de uma freguesia: as sugestões aparecem enquanto escreves, e Enter abre a primeira. Também encontra categorias.', dica: 'Tecla rápida: «/» põe o cursor na pesquisa.' },
     { id: 'indice', so: 'freguesia', alvo: '#btn-painel', antes: () => abrirPainel(false), titulo: 'O índice', texto: 'O botão ☰ abre o índice: tudo o que há nesta freguesia, as categorias e os comandos principais. Vamos abri-lo.' },
-    { id: 'comandos', so: 'freguesia', alvo: '#painel .acoes', antes: () => abrirPainel(true), titulo: 'Os comandos do índice', texto: '<b>🎓 Visita guiada</b> é esta visita, que podes repetir. <b>▶ Vista de Apresentação</b> percorre os destaques da freguesia um a um, como uma apresentação. <b>Vista geral</b> volta a enquadrar a freguesia. <b>🗺 Lisboa</b> abre o mapa da cidade.' + (!$('#btn-instalar').hidden ? ' <b>📲 Instalar a aplicação</b> põe-na no ecrã do telemóvel (ou, no computador, transfere a aplicação de computador), também se recusaste o convite.' : ''), dica: 'Na Vista de Apresentação, as setas ← → e a barra de espaço mudam de destaque. Mais abaixo, a 📍 Geolocalização: desligada, os registos fazem-se tocando no mapa.' },
+    { id: 'comandos', so: 'freguesia', alvo: '#painel .acoes', antes: () => abrirPainel(true), titulo: 'Os comandos do índice', texto: '<b>🎓 Visita guiada</b> é esta visita, que podes repetir. <b>▶ Vista de Apresentação</b> percorre os destaques da freguesia um a um, como uma apresentação. <b>Vista geral</b> volta a enquadrar a freguesia. <b>🗺 Lisboa</b> abre o mapa da cidade. <b>⚙️ Definições</b> procura atualizações e escolhe se se procuram sozinhas ao iniciar.' + (!$('#btn-instalar').hidden ? ' <b>📲 Instalar a aplicação</b> põe-na no ecrã do telemóvel (ou, no computador, transfere a aplicação de computador), também se recusaste o convite.' : ''), dica: 'Na Vista de Apresentação, as setas ← → e a barra de espaço mudam de destaque. Mais abaixo, a 📍 Geolocalização: desligada, os registos fazem-se tocando no mapa.' },
     { id: 'categorias', so: 'freguesia', se: () => C.categorias.length > 0, alvo: '#indice .chips', titulo: 'Categorias', texto: 'As categorias agrupam pontos, ruas e zonas. Carrega numa para filtrar o mapa e o índice (podes juntar várias); ▶ apresenta só essa categoria.', dica: '«Mostrar tudo» tira os filtros.' },
     { id: 'lista', so: 'freguesia', se: () => todosElementos().length > 0, alvo: '#indice', titulo: 'A lista', texto: 'Tudo o que há na freguesia, por tipo: pontos, conjuntos, ruas e zonas. Clica num nome para o encontrar no mapa e abrir o cartão.' },
     { id: 'freguesia', so: 'freguesia', alvo: '#btn-freguesia', depois: () => abrirPainel(false), titulo: 'Mudar de freguesia', texto: '«⇄ Freguesia» abre a lista das 24 freguesias de Lisboa. Cada uma tem os seus pontos, as suas categorias e as suas versões dos conteúdos (os presets).' },
@@ -5307,27 +5305,37 @@ ambientePronto.then(() => { // a app guarda-se para abrir sem internet (a aplica
 });
 // ---------- atualizações: a aplicação de computador (desktop/atualizacoes.mjs, pela ponte window.aplicacaoPC) e a app
 // instalada no telemóvel ou no browser (o site alojado diz a versão em versao.json; a página traz a sua em <meta name="versao">).
-// Ligadas (de origem), instalam-se sozinhas: no computador ao fechar a aplicação; no telemóvel a página recarrega-se quando
-// não está à vista ou quando se volta a ela, nunca com alterações por guardar, um registo a meio ou envios só em memória.
-const CHAVE_ATUALIZAR = 'co-atualizacoes', PC = window.aplicacaoPC && window.aplicacaoPC.atualizacoes;
+// Em ☰ → ⚙️ Definições: «Procurar atualizações», «Procurar sempre atualizações ao iniciar» (ligada de origem: ao abrir e,
+// depois, de tempos a tempos) e «Instalar as atualizações automaticamente» (ligada de origem: no computador instalam-se ao
+// fechar a aplicação; no telemóvel a página recarrega-se quando não está à vista ou quando se volta a ela). Nunca com
+// alterações por guardar, um registo a meio ou envios só em memória: o que está guardado (gravação automática, fila do
+// servidor central, preferências) fica neste aparelho e segue depois da atualização.
+const CHAVE_ATUALIZAR = 'co-atualizacoes', CHAVE_PROCURAR = 'co-atualizacoes-procurar', PC = window.aplicacaoPC && window.aplicacaoPC.atualizacoes;
 const VERSAO_PAGINA = ($('meta[name=versao]') || {}).content || '';
 let ATUALIZACAO = null, barraDispensada = '', ultimaProcura = 0;
 const versaoMaisNova = (a, b) => { const p = v => String(v || '').split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
-const atualizacoesWeb = () => { try { return localStorage.getItem(CHAVE_ATUALIZAR) !== 'desligadas'; } catch (err) { return true; } };
+const lerPref = (chave, desligada) => { try { return localStorage.getItem(chave) !== desligada; } catch (err) { return true; } };
+const atualizacoesWeb = () => lerPref(CHAVE_ATUALIZAR, 'desligadas'); // instalar sozinhas
+const procurarAoIniciarWeb = () => lerPref(CHAVE_PROCURAR, 'nao');
 const podeRecarregar = () => !alterado && !edicao && !aEnviar && !filaMemoria && !dialogoEl.classList.contains('aberto') && !$('#levantamento').classList.contains('aberto') && !visitaAberta();
 const horaCurta = q => q ? new Date(q).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '';
-function mostrarAtualizacao(e) {
-  ATUALIZACAO = e; if (!e) return;
-  $('#atualizar-linha').hidden = $('#atualizar-info').hidden = false;
-  $('#atualizar-auto').value = e.auto ? '1' : '0'; $('#atualizar-estado').textContent = e.auto ? 'ligadas' : 'desligadas';
+function textoAtualizacao(e) {
+  if (!e) return 'Esta versão não se atualiza por aqui (servidor local): muda com o código do projeto.';
   const v = e.versao ? 'Versão ' + e.versao : 'Esta versão';
-  const txt = { 'a-procurar': v + ' · a procurar…', atual: v + ' · é a mais recente' + (e.quando ? ' (vista às ' + horaCurta(e.quando) + ')' : '') + '.', 'a-transferir': `A transferir a versão ${e.nova}: ${e.progresso || 0}%.`,
-    pronta: PC ? `A versão ${e.nova} instala-se quando fechares a aplicação.` : `A versão ${e.nova} entra quando voltares à app.`, disponivel: `Há uma versão nova: ${e.nova}.`,
+  return { 'a-procurar': v + ' · a procurar…', atual: v + ' · é a mais recente' + (e.quando ? ' (vista às ' + horaCurta(e.quando) + ')' : '') + '.', 'a-transferir': `A transferir a versão ${e.nova}: ${e.progresso || 0}%.`,
+    pronta: PC ? `A versão ${e.nova} está transferida e instala-se quando fechares a aplicação.` : `A versão ${e.nova} entra quando voltares à app.`, disponivel: `Há uma versão nova: ${e.nova}.`,
     manual: `Há uma versão nova (${e.nova}): neste sistema transfere-se à mão.`, erro: v + ' · não foi possível procurar' + (e.erro ? ' (' + e.erro + ')' : '') + '.', desligado: v + ' · em desenvolvimento, sem atualizações.' }[e.fase] || v + '.';
-  $('#atualizar-txt').textContent = txt;
-  $('#atualizar-procurar').hidden = ['a-procurar', 'a-transferir', 'desligado'].includes(e.fase);
-  $('#atualizar-procurar').textContent = e.fase === 'pronta' ? (PC ? 'Reiniciar agora' : 'Atualizar agora') : e.fase === 'disponivel' ? (PC ? 'Instalar agora' : 'Atualizar agora') : e.fase === 'manual' ? 'Transferir' : 'Procurar agora';
-  // a barra por cima do mapa: só quando há algo a fazer (no telemóvel com as automáticas ligadas, não: entra sozinha), e
+}
+const rotuloProcurar = e => !e ? '🔄 Procurar atualizações' : { pronta: PC ? 'Reiniciar e instalar' : 'Atualizar agora', disponivel: PC ? 'Instalar agora' : 'Atualizar agora', manual: 'Transferir', 'a-procurar': 'A procurar…', 'a-transferir': 'A transferir…' }[e.fase] || '🔄 Procurar atualizações';
+function mostrarAtualizacao(e) {
+  if (e) ATUALIZACAO = e;
+  if ($('#def-atualizar')) { // as Definições, se estiverem abertas
+    $('#def-estado').textContent = textoAtualizacao(ATUALIZACAO);
+    const b = $('#def-procurar'); b.textContent = rotuloProcurar(ATUALIZACAO); b.disabled = !ATUALIZACAO || ['a-procurar', 'a-transferir', 'desligado'].includes(ATUALIZACAO.fase);
+    if (ATUALIZACAO) { $('#def-ao-iniciar').checked = ATUALIZACAO.aoIniciar !== false; $('#def-auto').checked = !!ATUALIZACAO.auto; }
+  }
+  e = ATUALIZACAO; if (!e) return;
+  // a barra por cima do mapa: só quando há algo a fazer (no telemóvel com a instalação automática, não: entra sozinha), e
   // «Mais tarde» esconde-a até à versão seguinte
   const barra = $('#barra-atualizar'), mostrar = ['pronta', 'disponivel', 'manual'].includes(e.fase) && barraDispensada !== e.nova && !(e.fase === 'pronta' && !PC);
   barra.hidden = !mostrar; if (!mostrar) return;
@@ -5337,6 +5345,7 @@ function mostrarAtualizacao(e) {
 async function instalarAtualizacao() {
   const e = ATUALIZACAO; if (!e) return;
   if (e.fase === 'manual') { window.open(e.pagina || URL_TRANSFERIR, '_blank', 'noopener'); return; }
+  if ($('#def-atualizar')) dialogoEl.querySelector('[data-r=fechar]').click(); // fecha as Definições: o diálogo seguinte é outro
   if (alterado || aEnviar || filaMemoria) {
     const r = await dialogo({ titulo: 'Instalar a versão ' + e.nova, texto: alterado ? 'Há alterações por guardar. Se continuares, ficam em rascunho ' + (PC ? 'neste computador' : 'neste aparelho') + ' e voltam quando a mesma conta entrar outra vez no modo de edição.' : 'Ainda há envios a caminho do servidor central. Espera que acabem (o estado diz «central: em dia»), ou continua: os que estão guardados seguem depois.',
       botoes: [{ id: 'cancelar', texto: 'Esperar' }, { id: 'ok', texto: PC ? 'Reiniciar e instalar' : 'Atualizar', classe: 'on' }] });
@@ -5351,9 +5360,10 @@ function recarregarParaVersao(v) {
   const sw = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
   sw.then(r => r && r.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 400));
 }
+// motivo: 'manual' (o botão) ou um automático ('arranque', 'periodo', 'visivel', 'rede'), que só corre com «Procurar ao iniciar»
 async function procurarAtualizacao(motivo) {
   if (PC) { if (motivo === 'manual') mostrarAtualizacao(await PC.procurar()); return ATUALIZACAO; }
-  if (!VERSAO_PAGINA) return ATUALIZACAO;
+  if (!VERSAO_PAGINA || (motivo !== 'manual' && !procurarAoIniciarWeb())) return ATUALIZACAO;
   ultimaProcura = Date.now();
   if (motivo === 'manual') mostrarAtualizacao({ ...ATUALIZACAO, fase: 'a-procurar' });
   let nova = '';
@@ -5362,25 +5372,45 @@ async function procurarAtualizacao(motivo) {
   if (!versaoMaisNova(nova, VERSAO_PAGINA)) { mostrarAtualizacao({ ...ATUALIZACAO, fase: 'atual', nova: '', quando: Date.now() }); return ATUALIZACAO; }
   const auto = atualizacoesWeb();
   mostrarAtualizacao({ ...ATUALIZACAO, fase: auto ? 'pronta' : 'disponivel', nova, quando: Date.now() });
-  // automáticas: já, se a página não está à vista ou se se acabou de voltar a ela; senão, quando sair de vista
+  // instalação automática: já, se a página não está à vista ou se se acabou de voltar a ela; senão, quando sair de vista
   if (auto && podeRecarregar() && (document.hidden || motivo === 'visivel')) recarregarParaVersao(nova);
   return ATUALIZACAO;
 }
-function ligarAtualizacoes(ligar) {
+function ligarAtualizacoes(ligar) { // instalar sozinhas
   if (PC) PC.automaticas(ligar).then(mostrarAtualizacao);
   else {
     try { localStorage.setItem(CHAVE_ATUALIZAR, ligar ? 'ligadas' : 'desligadas'); } catch (err) { /* sem armazenamento local */ }
     const f = ATUALIZACAO.fase; mostrarAtualizacao({ ...ATUALIZACAO, auto: ligar, fase: f === 'disponivel' && ligar ? 'pronta' : f === 'pronta' && !ligar ? 'disponivel' : f });
   }
-  aviso(ligar ? 'Atualizações automáticas ligadas: as versões novas instalam-se sozinhas, sem perder dados.' : 'Atualizações automáticas desligadas: avisa-se quando houver uma versão nova.', 4500);
+  aviso(ligar ? 'As atualizações instalam-se sozinhas, sem perder dados nem preferências.' : 'As atualizações já não se instalam sozinhas: avisa-se quando houver uma versão nova.', 4500);
 }
-$('#atualizar-auto').addEventListener('input', e => ligarAtualizacoes(e.target.value === '1'));
-$('#atualizar-procurar').addEventListener('click', () => ATUALIZACAO && ['pronta', 'disponivel', 'manual'].includes(ATUALIZACAO.fase) ? instalarAtualizacao() : procurarAtualizacao('manual'));
+function definirProcurarAoIniciar(ligar) {
+  if (PC) PC.procurarAoIniciar(ligar).then(mostrarAtualizacao);
+  else { try { localStorage.setItem(CHAVE_PROCURAR, ligar ? 'sim' : 'nao'); } catch (err) { /* sem armazenamento local */ } mostrarAtualizacao({ ...ATUALIZACAO, aoIniciar: ligar }); }
+  aviso(ligar ? 'Procura atualizações sempre que a aplicação abre (e, depois, de tempos a tempos).' : 'Só procura atualizações quando carregares em «Procurar atualizações».', 4500);
+}
+async function abrirDefinicoes() {
+  const ha = !!ATUALIZACAO;
+  const r = dialogo({ titulo: '⚙️ Definições', largo: false, classe: 'definicoes',
+    corpo: `<section id="def-atualizar"><h3>🔄 Atualizações</h3><p class="def-estado" id="def-estado"></p>
+      <p><button type="button" class="btn on" id="def-procurar">🔄 Procurar atualizações</button></p>
+      ${ha ? `<label class="campo-dialogo marca interruptor"><input type="checkbox" role="switch" id="def-ao-iniciar"><span><b>Procurar sempre atualizações ao iniciar</b><small>Ao abrir a aplicação e, enquanto está aberta, de tempos a tempos. Desligada, só procura com o botão acima.</small></span></label>
+      <label class="campo-dialogo marca interruptor"><input type="checkbox" role="switch" id="def-auto"><span><b>Instalar as atualizações automaticamente</b><small>${PC ? 'A versão nova transfere-se por trás e instala-se quando fechares a aplicação, sem desinstalar nada.' : 'A versão nova entra sozinha quando a app não está à vista ou quando voltas a ela.'} Desligada, só avisa.</small></span></label>` : ''}
+      <p class="nota">Ao atualizar, os teus dados e preferências ficam: o que gravaste, a gravação automática, os envios por fazer para o servidor central, a sessão e estas definições.</p></section>`,
+    botoes: [{ id: 'fechar', texto: 'Fechar' }] });
+  mostrarAtualizacao();
+  $('#def-procurar').addEventListener('click', () => ATUALIZACAO && ['pronta', 'disponivel', 'manual'].includes(ATUALIZACAO.fase) ? instalarAtualizacao() : procurarAtualizacao('manual'));
+  if (ha) { $('#def-ao-iniciar').addEventListener('change', ev => definirProcurarAoIniciar(ev.target.checked)); $('#def-auto').addEventListener('change', ev => ligarAtualizacoes(ev.target.checked)); }
+  if (PC) PC.estado().then(mostrarAtualizacao).catch(() => {});
+  return r;
+}
+$('#btn-definicoes').addEventListener('click', abrirDefinicoes);
 $('#barra-atualizar-sim').addEventListener('click', instalarAtualizacao);
-$('#barra-atualizar-nao').addEventListener('click', () => { barraDispensada = ATUALIZACAO && ATUALIZACAO.nova; $('#barra-atualizar').hidden = true; aviso('Fica em ☰ → 🔄 Atualizações automáticas.', 3000); });
+$('#barra-atualizar-nao').addEventListener('click', () => { barraDispensada = ATUALIZACAO && ATUALIZACAO.nova; $('#barra-atualizar').hidden = true; aviso('Fica em ☰ → ⚙️ Definições.', 3000); });
 if (PC) { PC.aoMudar(mostrarAtualizacao); PC.estado().then(mostrarAtualizacao).catch(() => {}); }
 else if (VERSAO_PAGINA) {
-  mostrarAtualizacao({ versao: VERSAO_PAGINA, auto: atualizacoesWeb(), fase: 'parado' });
+  mostrarAtualizacao({ versao: VERSAO_PAGINA, auto: atualizacoesWeb(), aoIniciar: procurarAoIniciarWeb(), fase: 'parado' });
+  // as procuras automáticas: cada uma confere «Procurar ao iniciar» na altura (procurarAtualizacao)
   setTimeout(() => procurarAtualizacao('arranque'), 20000); setInterval(() => procurarAtualizacao('periodo'), 30 * 60000);
   document.addEventListener('visibilitychange', () => {
     const e = ATUALIZACAO;
@@ -5412,7 +5442,7 @@ if (EDITOR || idInicial) semFreguesia = false; // ?editor e #id abrem logo a fre
 if (window.ENTRA_NA_CIDADE) map.whenReady(() => abrirCidade(true)); else quandoLivre(() => carregarCamadas());
 if (EDITOR) pedirEdicao({ criar: PARAMS.has('criar') }); // ?editor abre logo em modo de edição (depois de iniciar sessão); ?criar abre também o «+»
 sessaoPronta.then(lerEventoServidor).finally(() => map.whenReady(() => setTimeout(async () => { await pedirSessaoAoDescer(); arrancarVisitaGuiada(); }, 1400))); // depois de o mapa se acomodar (o voo até Lisboa dura 1,1 s); numa freguesia, primeiro a sessão e depois a visita
-window.__mapa = { get RUAS_CIDADE() { return window.RUAS_CIDADE; }, get levant() { return levant; }, get filaMemoria() { return filaMemoria; }, registoRapido, juntarImportado, alvoDoToque, relatorioGeral, recolherOcorrencias, ocorrenciasDe, filtroOcorrencias, ruaSobPonto, atualizarLegendaVarr, porQueNaoMarca, TOQUE_LONGO, eventoAtivo, eventoDaCidade, zonasDoEvento, dentroDoEvento, porFotografar, antesDeGuardar, fecharComFoto, get contornoZonas() { return contornoZonas; }, ligarModoEvento, modoEventoAtivo, marcarRua, estadoRua, escolherFotos, enviarPublico, get C() { return C; }, ABA, filaCentral, get FICHEIRO() { return FICHEIRO; }, get alteradoAgora() { return alterado; }, get ATUALIZACAO() { return ATUALIZACAO; }, procurarAtualizacao, ligarAtualizacoes, podeRecarregar, mostrarAtualizacao, alternarVisitaInicial, visitaInicialLigada, menuConta, eventoComVisita, recolherRegistos, exportarRelatorio, EVENTOS, carregarIndiceCidade, procurar, irParaLugar, fonteRegisto, resumoConjuntos, juntarLinhasConjuntos, sincronizarConjuntos, tiposDe, aplicarTema, temaAtual, abrirSub, subPonto, agregarPonto, desagregarPonto, get subAtual() { return subAtual; }, quarteiroesDe, alternarQuarteirao, frasePedacos, paresDuplicados, perguntarDuplicado, consolidar, reverterConsolidacao, verConsolidacoes, get consolidacoes() { return consolidacoes; }, semelhancaNomes, novaCategoria, criarCategoria, gerirCategorias, categoriasConhecidas, map, C, FREG, ELEMENTOS, POR_ID, RUAS_VISTA, atualizarInstalar, instalarApp, podeInstalar, get satVisivel() { return satVisivel; }, EVENTOS, get EVENTO() { return EVENTO; }, get levant() { return levant; }, lerEventoServidor, aplicarEvento, gerirEvento, escolherRegisto, levantamento, abrirLevantamento, mostrarLevantamento, confirmarLevantamento, cancelarLevantamento, moradaSugerida, registarNoConjunto, resumoCidadeEvento, localizarPrecisa, iniciarVisita, sairVisita, terminarVisita, irPassoVisita, seguinteVisita, visitaAberta, lerEstadoVisita, get visitaPasso() { return visitaPassos[visitaI] && visitaPassos[visitaI].id; }, get visitaPassos() { return visitaPassos; }, pedirEdicao, entrarConta, lerSessao, terminarSessao, menuConta, verHistorico, gerirContas, mudarPalavraPasse, dialogoEntrar, get SESSAO() { return SESSAO; }, lerSessaoCentral, selecionar, irPasso, ligarGuiao, ligarRuas, ligarPontos, ligarNumeros, ligarLotes, ligarVerdes, ligarMapa, abrirCamadas, destacarRua, abrirPainel, vista, dgt, reserva, entrarEdicao, porFerramenta, serializar, guardar, carregar, lerPreset, novoPreset, apagarPreset, mudarPreset, PRESETS, importarPreset, reporDoFicheiro, largarPonto, novoPonto, criarRua, criarDeLote, painelCentral, abrirDoCentral, enviarFilaCentral, copiarCentral, estadoCopia, filaCentral, lerCentral, gravarCentral, get AMBIENTE() { return AMBIENTE; }, confirmar, perguntarTexto, abrirCidade, irParaFreguesia, sairEdicao, descartarAlteracoes, dialogo, construirDesmat, expandirDesmat, pontoDeGrupo, emConjunto, novoDesmaterializado, desmaterializar, colocarNoMapa, criarAqui, ruaMaisProxima, abrirCriar, acrescentarPresetImportado, PRESETS_LOCAIS, get cidade() { return cidade; }, get alterado() { return alterado; }, novaCategoria, definirMembro, alternarCategoria, editarVisita, mostrarCategoria, categoriasAtivas, get edicao() { return edicao; }, get ferramenta() { return ferramenta; }, get passos() { return passos; } };
+window.__mapa = { get RUAS_CIDADE() { return window.RUAS_CIDADE; }, get levant() { return levant; }, get filaMemoria() { return filaMemoria; }, registoRapido, juntarImportado, alvoDoToque, relatorioGeral, recolherOcorrencias, ocorrenciasDe, filtroOcorrencias, ruaSobPonto, atualizarLegendaVarr, porQueNaoMarca, TOQUE_LONGO, eventoAtivo, eventoDaCidade, zonasDoEvento, dentroDoEvento, porFotografar, antesDeGuardar, fecharComFoto, get contornoZonas() { return contornoZonas; }, ligarModoEvento, modoEventoAtivo, marcarRua, estadoRua, escolherFotos, enviarPublico, get C() { return C; }, ABA, filaCentral, get FICHEIRO() { return FICHEIRO; }, get alteradoAgora() { return alterado; }, get ATUALIZACAO() { return ATUALIZACAO; }, procurarAtualizacao, ligarAtualizacoes, podeRecarregar, mostrarAtualizacao, abrirDefinicoes, definirProcurarAoIniciar, alternarVisitaInicial, visitaInicialLigada, menuConta, eventoComVisita, recolherRegistos, exportarRelatorio, EVENTOS, carregarIndiceCidade, procurar, irParaLugar, fonteRegisto, resumoConjuntos, juntarLinhasConjuntos, sincronizarConjuntos, tiposDe, aplicarTema, temaAtual, abrirSub, subPonto, agregarPonto, desagregarPonto, get subAtual() { return subAtual; }, quarteiroesDe, alternarQuarteirao, frasePedacos, paresDuplicados, perguntarDuplicado, consolidar, reverterConsolidacao, verConsolidacoes, get consolidacoes() { return consolidacoes; }, semelhancaNomes, novaCategoria, criarCategoria, gerirCategorias, categoriasConhecidas, map, C, FREG, ELEMENTOS, POR_ID, RUAS_VISTA, atualizarInstalar, instalarApp, podeInstalar, get satVisivel() { return satVisivel; }, EVENTOS, get EVENTO() { return EVENTO; }, get levant() { return levant; }, lerEventoServidor, aplicarEvento, gerirEvento, escolherRegisto, levantamento, abrirLevantamento, mostrarLevantamento, confirmarLevantamento, cancelarLevantamento, moradaSugerida, registarNoConjunto, resumoCidadeEvento, localizarPrecisa, iniciarVisita, sairVisita, terminarVisita, irPassoVisita, seguinteVisita, visitaAberta, lerEstadoVisita, get visitaPasso() { return visitaPassos[visitaI] && visitaPassos[visitaI].id; }, get visitaPassos() { return visitaPassos; }, pedirEdicao, entrarConta, lerSessao, terminarSessao, menuConta, verHistorico, gerirContas, mudarPalavraPasse, dialogoEntrar, get SESSAO() { return SESSAO; }, lerSessaoCentral, selecionar, irPasso, ligarGuiao, ligarRuas, ligarPontos, ligarNumeros, ligarLotes, ligarVerdes, ligarMapa, abrirCamadas, destacarRua, abrirPainel, vista, dgt, reserva, entrarEdicao, porFerramenta, serializar, guardar, carregar, lerPreset, novoPreset, apagarPreset, mudarPreset, PRESETS, importarPreset, reporDoFicheiro, largarPonto, novoPonto, criarRua, criarDeLote, painelCentral, abrirDoCentral, enviarFilaCentral, copiarCentral, estadoCopia, filaCentral, lerCentral, gravarCentral, get AMBIENTE() { return AMBIENTE; }, confirmar, perguntarTexto, abrirCidade, irParaFreguesia, sairEdicao, descartarAlteracoes, dialogo, construirDesmat, expandirDesmat, pontoDeGrupo, emConjunto, novoDesmaterializado, desmaterializar, colocarNoMapa, criarAqui, ruaMaisProxima, abrirCriar, acrescentarPresetImportado, PRESETS_LOCAIS, get cidade() { return cidade; }, get alterado() { return alterado; }, novaCategoria, definirMembro, alternarCategoria, editarVisita, mostrarCategoria, categoriasAtivas, get edicao() { return edicao; }, get ferramenta() { return ferramenta; }, get passos() { return passos; } };
 });
 </script>
 </body>

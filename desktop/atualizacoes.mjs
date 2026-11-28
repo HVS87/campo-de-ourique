@@ -1,5 +1,6 @@
 // Atualizações da aplicação de computador, nos três sistemas. Procura nas releases do GitHub ao arrancar, de 4 em 4 horas e
-// ao acordar o computador. Com «Instalar as atualizações automaticamente» ligado (de origem), a versão nova transfere-se por
+// ao acordar o computador (com «Procurar sempre atualizações ao iniciar», ligada de origem; desligada, só à mão, em
+// ☰ → ⚙️ Definições ou no menu Ajuda). Com «Instalar as atualizações automaticamente» ligado (de origem), a versão nova transfere-se por
 // trás, confere-se (sha512 do latest*.yml da release) e instala-se ao fechar a aplicação, ou já, com «Reiniciar agora».
 // Desligado, só avisa; «Instalar agora» transfere, instala e reabre. Os dados do utilizador ficam sempre onde estão.
 //   Windows, instalador e Linux, AppImage → electron-updater: o instalador corre em silêncio; o AppImage troca de ficheiro.
@@ -20,7 +21,7 @@ const FONTE = (process.env.CO_ATUALIZACOES_URL || RELEASES + '/latest/download')
 const HORAS = 4;
 
 let janela = null, origem = '', registo = () => {}, au = null, aTrabalhar = null, relancar = false;
-const estado = { versao: app.getVersion(), modo: '', auto: true, fase: 'parado', nova: '', progresso: 0, erro: '', quando: 0, pagina: RELEASES + '/latest' };
+const estado = { versao: app.getVersion(), modo: '', auto: true, aoIniciar: true, fase: 'parado', nova: '', progresso: 0, erro: '', quando: 0, pagina: RELEASES + '/latest' };
 // fases: parado · a-procurar · atual · disponivel · a-transferir · pronta (instala-se ao fechar) · erro · manual (este sistema não
 // se atualiza sozinho: só avisa e leva à página das versões) · desligado (desenvolvimento)
 
@@ -40,7 +41,8 @@ function gravarPrefs(p) { try { fs.writeFileSync(ficheiroPrefs(), JSON.stringify
 function mudar(campos) {
   Object.assign(estado, campos);
   if (janela && !janela.isDestroyed()) janela.webContents.send('atualizacoes:mudou', { ...estado });
-  const m = Menu.getApplicationMenu(); const item = m && m.getMenuItemById('atualizar-auto'); if (item) item.checked = estado.auto;
+  const m = Menu.getApplicationMenu(); if (!m) return;
+  for (const [id, campo] of [['atualizar-auto', 'auto'], ['procurar-ao-iniciar', 'aoIniciar']]) { const item = m.getMenuItemById(id); if (item) item.checked = estado[campo]; }
 }
 
 async function buscarTexto(nome) {
@@ -185,6 +187,13 @@ export async function instalarAgora() { // transfere (se ainda não), instala e 
   return estado;
 }
 
+// «Procurar sempre atualizações ao iniciar»: ao abrir, de 4 em 4 horas e ao acordar o computador; desligada, só à mão
+export function definirProcurarAoIniciar(ligar) {
+  gravarPrefs({ procurarAoIniciar: !!ligar });
+  mudar({ aoIniciar: !!ligar });
+  return estado;
+}
+
 export function definirAuto(ligar) {
   gravarPrefs({ atualizacoesAutomaticas: !!ligar });
   mudar({ auto: !!ligar });
@@ -204,6 +213,7 @@ async function procurarComDialogo() {
 }
 export const itensMenu = () => [
   { label: 'Procurar atualizações', click: () => procurarComDialogo() },
+  { id: 'procurar-ao-iniciar', label: 'Procurar sempre atualizações ao iniciar', type: 'checkbox', checked: estado.aoIniciar, click: i => definirProcurarAoIniciar(i.checked) },
   { id: 'atualizar-auto', label: 'Instalar as atualizações automaticamente', type: 'checkbox', checked: estado.auto, click: i => definirAuto(i.checked) },
 ];
 
@@ -211,11 +221,14 @@ export const itensMenu = () => [
 export function iniciar({ janela: j, origem: o, registo: r, teste }) {
   janela = j; origem = o; registo = r || registo;
   estado.modo = modoDeste();
-  estado.auto = lerPrefs().atualizacoesAutomaticas !== false;
+  const prefs = lerPrefs();
+  estado.auto = prefs.atualizacoesAutomaticas !== false;
+  estado.aoIniciar = prefs.procurarAoIniciar !== false;
   if (estado.modo === 'portatil') limparPortatil();
   const daPagina = e => { const u = e.senderFrame && e.senderFrame.url || ''; if (!u.startsWith(origem + '/')) throw new Error('pedido recusado'); };
   ipcMain.handle('atualizacoes:estado', e => { daPagina(e); return { ...estado }; });
   ipcMain.handle('atualizacoes:auto', (e, ligar) => { daPagina(e); return { ...definirAuto(ligar) }; });
+  ipcMain.handle('atualizacoes:ao-iniciar', (e, ligar) => { daPagina(e); return { ...definirProcurarAoIniciar(ligar) }; });
   ipcMain.handle('atualizacoes:procurar', async e => { daPagina(e); return { ...(await procurar(true)) }; });
   ipcMain.handle('atualizacoes:instalar', async e => { daPagina(e); return { ...(await instalarAgora()) }; });
   app.on('will-quit', () => { // portátil e macOS: trocar depois de fechar (automáticas ligadas, ou «Instalar agora»)
@@ -223,9 +236,10 @@ export function iniciar({ janela: j, origem: o, registo: r, teste }) {
     try { if (estado.modo === 'mac' && appNova) trocarMac(); else if (estado.modo === 'portatil' && exeNovo) trocarPortatil(); } catch (err) { registo('atualizações: ' + err.message); }
   });
   if (teste) return;
-  setTimeout(() => procurar().catch(() => {}), 5000);
-  setInterval(() => procurar().catch(() => {}), HORAS * 3600 * 1000);
-  powerMonitor.on('resume', () => setTimeout(() => procurar().catch(() => {}), 15000));
+  const sozinha = () => { if (estado.aoIniciar) procurar().catch(() => {}); }; // cada procura automática confere a preferência na altura
+  setTimeout(sozinha, 5000);
+  setInterval(sozinha, HORAS * 3600 * 1000);
+  powerMonitor.on('resume', () => setTimeout(sozinha, 15000));
 }
 export const estadoAtual = () => ({ ...estado });
 export const aReiniciar = () => relancar; // a fechar para instalar: a página já perguntou pelas alterações por guardar

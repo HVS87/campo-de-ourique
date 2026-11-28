@@ -88,11 +88,17 @@ Transfere-se em [Releases](https://github.com/HVS87/campo-de-ourique/releases):
 | `PS-Lisboa-<versão>.zip` | macOS | O mesmo que o .dmg, em .zip: é o que as atualizações transferem |
 | `PS-Lisboa-<versão>.AppImage` | Linux | Atualiza-se sozinho |
 
-- **Atualizações:** a aplicação procura versões novas nas releases ao abrir, de 4 em 4 horas e quando o computador
-  acorda. Com **🔄 Atualizações automáticas** ligadas (de origem; no painel ☰ ou em «Ajuda → Instalar as atualizações
-  automaticamente»), a versão nova transfere-se por trás, confere-se (sha512 da release) e instala-se quando se fecha
-  a aplicação, sem desinstalar nada; a barra no topo deixa «Reiniciar agora». Desligadas, a barra só avisa, e
-  «Instalar agora» transfere, instala e reabre. Os dados ficam sempre onde estão. Como funciona em cada sistema
+- **Atualizações:** em ☰ → **⚙️ Definições** (e no menu «Ajuda»): o botão **«Procurar atualizações»**, a opção
+  **«Procurar sempre atualizações ao iniciar»** (ligada de origem: ao abrir, de 4 em 4 horas e quando o computador acorda;
+  desligada, só com o botão) e **«Instalar as atualizações automaticamente»** (ligada de origem: a versão nova
+  transfere-se por trás, confere-se pelo sha512 da release e instala-se quando se fecha a aplicação, sem desinstalar
+  nada; a barra no topo deixa «Reiniciar agora»; desligada, a barra só avisa, e «Instalar agora» transfere, instala e
+  reabre). As preferências ficam em `preferencias.json`, na pasta de dados.
+- **Dados e preferências ao atualizar:** a pasta de dados do utilizador (presets, fotos, contas, cópia central,
+  preferências) fica fora do programa e nenhuma atualização lhe toca. O que a página guarda (gravação automática, fila
+  do servidor central, sessão, tema, geolocalização) depende do endereço local: depois de uma atualização, a aplicação
+  espera até 8 s que a versão anterior solte a porta 47831, para abrir no mesmo endereço e ver tudo. A sincronização com
+  o servidor central continua igual: o que estava na fila segue depois de atualizar. Como funciona em cada sistema
   (`desktop/atualizacoes.mjs`):
   - **Windows, instalador** e **Linux, AppImage:** `electron-updater` (o instalador corre em silêncio; o AppImage troca de ficheiro).
   - **Windows, portátil:** transfere o .exe novo (`latest-portatil.yml`) para a mesma pasta, com o nome da versão nova;
@@ -128,10 +134,14 @@ ecrã inteiro, com ícone próprio.
 
 **Atualizações no telemóvel (Android e iPhone):** a app instalada é a própria página, por isso não há nada para instalar:
 a página traz a sua versão (`<meta name="versao">`, escrita por `tools/preparar-site.mjs`) e compara-a com `versao.json`
-do site ao abrir, de 30 em 30 minutos e quando se volta a ela. Com **🔄 Atualizações automáticas** ligadas (de origem, no
-painel ☰), a versão nova entra sozinha: a página recarrega-se quando não está à vista, ou logo que se volta a ela, mas
-nunca com alterações por guardar, um registo ou um diálogo a meio, ou envios só em memória. Desligadas, a barra no
-topo avisa e «Atualizar» recarrega. A versão nova chega aos telemóveis quando o Worker é publicado
+do site ao abrir, de 30 em 30 minutos e quando se volta a ela, com **«Procurar sempre atualizações ao iniciar»** ligada (de
+origem, em ☰ → **⚙️ Definições**, onde está também o botão **«Procurar atualizações»**). Com **«Instalar as atualizações
+automaticamente»** ligada (de origem), a versão nova entra sozinha: a página recarrega-se quando não está à vista, ou logo
+que se volta a ela, mas nunca com alterações por guardar, um registo ou um diálogo a meio, ou envios só em memória.
+Desligada, a barra no topo avisa e «Atualizar» recarrega. Ao atualizar ficam os dados e as preferências do aparelho
+(gravação automática, fila do servidor central, sessão, tema, geolocalização, definições) e, sem rede, as freguesias e as
+fotos já vistas: o service worker passa o que tinha guardado para a cache da versão nova, e as fotos ficam numa cache à
+parte (`co-fotos`). A versão nova chega aos telemóveis quando o Worker é publicado
 (`npm run central:publicar`, ou a compilação automática, se o repositório tiver o segredo `CLOUDFLARE_API_TOKEN`).
 
 O service worker (`sw.js`) guarda o que já se abriu, para abrir depressa e sem internet: as imagens e as bibliotecas vêm
